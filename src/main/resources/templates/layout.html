@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? title : 'TechZone E-Commerce'}">TechZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between" style="align-items: center;">
+                <a href="/" class="navbar-brand">TechZone</a>
+                <ul class="navbar-nav">
+                    <li th:if="${#authentication != null && #authentication.authenticated}">
+                        <span th:text="${#authentication.name}">Utilisateur</span>
+                    </li>
+                    <li th:if="${#authentication == null || !#authentication.authenticated}">
+                        <a href="/login">Connexion</a>
+                    </li>
+                    <li th:if="${#authentication == null || !#authentication.authenticated}">
+                        <a href="/register">Inscription</a>
+                    </li>
+                    <li th:if="${#authentication != null && #authentication.authenticated}">
+                        <a href="/logout">Déconnexion</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div th:replace="${content}"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: var(--dark-color); color: white; padding: 2rem 0; margin-top: 3rem; text-align: center;">
+        <div class="container">
+            <p>&copy; 2024 TechZone E-Commerce. Tous droits réservés.</p>
+        </div>
+    </footer>
+</body>
+</html>

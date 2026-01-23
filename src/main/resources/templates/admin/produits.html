@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Produits - Admin TechZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between" style="align-items: center;">
+                <a href="/admin" class="navbar-brand">TechZone Admin</a>
+                <ul class="navbar-nav">
+                    <li><a href="/admin/produits">Produits</a></li>
+                    <li><a href="/admin/categories">Catégories</a></li>
+                    <li><a href="/admin/commandes">Commandes</a></li>
+                    <li><a href="/logout">Déconnexion</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="d-flex justify-content-between" style="align-items: center; margin-bottom: 2rem;">
+            <h1>Gestion des Produits</h1>
+            <a href="/admin/produits/form" class="btn btn-primary">+ Nouveau produit</a>
+        </div>
+
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Catégorie</th>
+                        <th>Stock</th>
+                        <th>Promotion</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="produit : ${produits.content}">
+                        <td th:text="${produit.id}">1</td>
+                        <td th:text="${produit.nom}">Produit</td>
+                        <td th:text="${'€' + #numbers.formatDecimal(produit.prix, 1, 2)}">0.00</td>
+                        <td th:text="${produit.categorieNom}">Catégorie</td>
+                        <td>
+                            <span th:if="${produit.statutStock.name() == 'EN_STOCK'}" class="badge badge-success">En stock</span>
+                            <span th:if="${produit.statutStock.name() == 'EN_RUPTURE'}" class="badge badge-danger">Rupture</span>
+                        </td>
+                        <td>
+                            <span th:if="${produit.enPromotion}" class="badge badge-warning">Oui</span>
+                            <span th:if="${!produit.enPromotion}">Non</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/produits/form(id=${produit.id})}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Modifier</a>
+                            <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;" 
+                                    th:onclick="'deleteProduit(' + ${produit.id} + ')'">Supprimer</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${produits.totalPages > 1}">
+            <a th:if="${currentPage > 0}" 
+               th:href="@{/admin/produits(page=${currentPage - 1})}">Précédent</a>
+            <span th:each="i : ${#numbers.sequence(0, produits.totalPages - 1)}">
+                <a th:if="${i != currentPage}" 
+                   th:href="@{/admin/produits(page=${i})}" 
+                   th:text="${i + 1}">1</a>
+                <span th:if="${i == currentPage}" 
+                      class="active" 
+                      th:text="${i + 1}">1</span>
+            </span>
+            <a th:if="${currentPage < produits.totalPages - 1}" 
+               th:href="@{/admin/produits(page=${currentPage + 1})}">Suivant</a>
+        </div>
+    </div>
+
+    <script>
+        function deleteProduit(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                // Appel API pour supprimer
+                fetch('/api/admin/produits/' + id, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Erreur lors de la suppression');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

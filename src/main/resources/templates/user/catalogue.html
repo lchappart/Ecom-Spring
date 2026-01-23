@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue - TechZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between" style="align-items: center;">
+                <a href="/user/catalogue" class="navbar-brand">TechZone</a>
+                <ul class="navbar-nav">
+                    <li><a href="/user/catalogue">Catalogue</a></li>
+                    <li><a href="/user/panier">Panier (<span th:text="${panierCount}">0</span>)</a></li>
+                    <li><a href="/user/commandes">Mes commandes</a></li>
+                    <li><a href="/logout">Déconnexion</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Catalogue Produits</h1>
+
+        <!-- Filtres -->
+        <div class="card">
+            <h3>Filtres</h3>
+            <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                <a th:href="@{/user/catalogue}" class="btn btn-secondary">Tous</a>
+                <a th:href="@{/user/catalogue(enStock=true)}" class="btn btn-secondary">En stock</a>
+                <a th:href="@{/user/catalogue(enPromotion=true)}" class="btn btn-secondary">Promotions</a>
+                <div th:each="categorie : ${categories}">
+                    <a th:href="@{/user/catalogue(categorieId=${categorie.id})}" 
+                       class="btn btn-secondary" 
+                       th:text="${categorie.nom}">Catégorie</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des produits -->
+        <div class="product-grid" th:if="${produits.content.size() > 0}">
+            <div class="product-card" th:each="produit : ${produits.content}">
+                <div class="product-card-body">
+                    <div class="product-title" th:text="${produit.nom}">Nom produit</div>
+                    <p th:text="${produit.descriptionCourte}">Description</p>
+                    <div class="product-price" th:text="${'€' + #numbers.formatDecimal(produit.prix, 1, 2)}">Prix</div>
+                    <div th:if="${produit.enPromotion}" class="product-promotion">🔥 En promotion</div>
+                    <div th:if="${produit.statutStock.name() == 'EN_STOCK'}" class="stock-en-stock">🟢 En stock</div>
+                    <div th:if="${produit.statutStock.name() == 'EN_RUPTURE'}" class="stock-rupture">🔴 Rupture</div>
+                    <a th:href="@{/user/produit/{id}(id=${produit.id})}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Voir détails</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${produits.content.size() == 0}" class="card">
+            <p>Aucun produit trouvé.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${produits.totalPages > 1}">
+            <a th:if="${currentPage > 0}" 
+               th:href="@{/user/catalogue(page=${currentPage - 1})}">Précédent</a>
+            <span th:each="i : ${#numbers.sequence(0, produits.totalPages - 1)}">
+                <a th:if="${i != currentPage}" 
+                   th:href="@{/user/catalogue(page=${i})}" 
+                   th:text="${i + 1}">1</a>
+                <span th:if="${i == currentPage}" 
+                      class="active" 
+                      th:text="${i + 1}">1</span>
+            </span>
+            <a th:if="${currentPage < produits.totalPages - 1}" 
+               th:href="@{/user/catalogue(page=${currentPage + 1})}">Suivant</a>
+        </div>
+    </div>
+</body>
+</html>

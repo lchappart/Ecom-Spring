@@ -1,0 +1,15 @@
+package com.techzone.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class CategorieDTO {
+    
+    private Long id;
+    private String nom;
+    private String description;
+}
